@@ -1,0 +1,60 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from typing import List
+from app.models.schemas import AlumnoResponse
+from app.api.deps import get_current_user
+
+router = APIRouter()
+
+
+@router.get(
+    "/me",
+    response_model=dict,
+    summary="Obtener información del alumno actual"
+)
+async def get_current_alumno(current_user: dict = Depends(get_current_user)):
+    """
+    Endpoint protegido que requiere autenticación mediante cookie.
+    Retorna la información del alumno actual.
+    """
+    return {
+        "message": "Datos del alumno autenticado",
+        "alumno": current_user
+    }
+
+
+@router.get(
+    "/",
+    response_model=dict,
+    summary="Listar todos los alumnos"
+)
+async def list_alumnos(current_user: dict = Depends(get_current_user)):
+    """
+    Endpoint protegido para listar alumnos.
+    Solo accesible con autenticación válida.
+    """
+    # Aquí iría la lógica para obtener alumnos de la base de datos
+    return {
+        "message": "Lista de alumnos",
+        "alumnos": [],
+        "authenticated_user": current_user.get("email")
+    }
+
+
+@router.get(
+    "/{alumno_id}",
+    response_model=dict,
+    summary="Obtener un alumno por ID"
+)
+async def get_alumno(
+    alumno_id: int,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Endpoint protegido para obtener un alumno específico.
+    """
+    # Aquí iría la lógica para obtener el alumno de la base de datos
+    return {
+        "message": f"Alumno {alumno_id}",
+        "alumno": {"id": alumno_id, "nombre": "Ejemplo"},
+        "requested_by": current_user.get("email")
+    }
