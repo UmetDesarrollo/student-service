@@ -5,6 +5,42 @@ from app.api.deps import get_current_user
 
 router = APIRouter()
 
+# Datos ficticios de carreras (después se obtendrán de la BD)
+CARRERAS_MOCK = [
+    {
+        "id": 1,
+        "codigo": "ISC-2020",
+        "nombre": "Ingeniería en Sistemas Computacionales",
+        "programa": {
+            "id": 1,
+            "codigo": "PREG",
+            "nombre": "Pregrado"
+        },
+        "sede": {
+            "id": 1,
+            "nombre": "Campus Principal"
+        },
+        "estado": "activo",
+        "periodo_ingreso": "2022-1"
+    },
+    {
+        "id": 2,
+        "codigo": "MBA-2021",
+        "nombre": "Maestría en Administración de Empresas",
+        "programa": {
+            "id": 2,
+            "codigo": "POST",
+            "nombre": "Postgrado"
+        },
+        "sede": {
+            "id": 1,
+            "nombre": "Campus Principal"
+        },
+        "estado": "activo",
+        "periodo_ingreso": "2024-1"
+    }
+]
+
 
 @router.get(
     "/me",
@@ -19,6 +55,22 @@ async def get_current_alumno(current_user: dict = Depends(get_current_user)):
     return {
         "message": "Datos del alumno autenticado",
         "alumno": current_user
+    }
+
+
+@router.get(
+    "/me/carreras",
+    response_model=dict,
+    summary="Obtener carreras del alumno actual"
+)
+async def get_carreras_alumno(current_user: dict = Depends(get_current_user)):
+    """
+    Retorna las carreras en las que está inscrito el alumno actual.
+    Un alumno puede tener múltiples carreras (pregrado, postgrado, etc.)
+    """
+    # TODO: Obtener carreras reales de la BD basado en current_user["id"]
+    return {
+        "carreras": CARRERAS_MOCK
     }
 
 
